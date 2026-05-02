@@ -40,15 +40,21 @@ class MovingEntity(Entity):
     def check_collision(self, x, y, game_map):
         rect = pygame.Rect(x - self.size/2, y - self.size/2, self.size, self.size)
         
-        tile_x1 = int(rect.left / TILE_SIZE)
-        tile_y1 = int(rect.top / TILE_SIZE)
-        tile_x2 = int(rect.right / TILE_SIZE)
-        tile_y2 = int(rect.bottom / TILE_SIZE)
+        check_points = [
+            (rect.left, rect.top),
+            (rect.right - 1, rect.top),
+            (rect.left, rect.bottom - 1),
+            (rect.right - 1, rect.bottom - 1),
+            (rect.centerx, rect.centery),
+            (rect.left, rect.centery),
+            (rect.right - 1, rect.centery),
+            (rect.centerx, rect.top),
+            (rect.centerx, rect.bottom - 1),
+        ]
         
-        for ty in range(tile_y1, tile_y2 + 1):
-            for tx in range(tile_x1, tile_x2 + 1):
-                if game_map.is_wall(tx, ty):
-                    return True
+        for px, py in check_points:
+            if game_map.is_wall(px, py):
+                return True
         return False
     
     def get_distance_to(self, other):

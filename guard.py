@@ -105,10 +105,7 @@ class Guard(MovingEntity):
             check_x = self.x + (player.x - self.x) * t
             check_y = self.y + (player.y - self.y) * t
             
-            tile_x = int(check_x / TILE_SIZE)
-            tile_y = int(check_y / TILE_SIZE)
-            
-            if game_map.is_wall(tile_x, tile_y):
+            if game_map.is_wall(check_x, check_y):
                 return False
         
         return True
