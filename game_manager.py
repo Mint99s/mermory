@@ -259,27 +259,77 @@ class GameManager:
     
     def draw_game(self):
         is_observation = self.state == GameState.OBSERVATION
+        is_playing = self.state == GameState.PLAYING
         draw_guard_vision = is_observation
         draw_noise = not is_observation
         
         offset_x, offset_y = self.map_offset
         
-        self.screen.fill(BLACK)
+        if is_observation:
+            self.screen.fill(BLACK)
+            
+            self.game_map.draw(self.screen, offset_x, offset_y, dark_mode=False)
+            
+            if self.treasure:
+                self.treasure.draw(self.screen, dark_mode=False)
+            if self.key:
+                self.key.draw(self.screen, dark_mode=False)
+            
+            for guard in self.guards:
+                guard.draw(self.screen, dark_mode=False, draw_vision=draw_guard_vision)
+            
+            self.player.draw(self.screen, dark_mode=False, draw_noise=draw_noise)
         
-        self.game_map.draw(self.screen, offset_x, offset_y, dark_mode=(not is_observation))
+        elif is_playing:
+            map_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            map_surface.fill((0, 0, 0, 0))
+            self.game_map.draw(map_surface, offset_x, offset_y, dark_mode=True)
+            
+            entity_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            entity_surface.fill((0, 0, 0, 0))
+            
+            if self.treasure:
+                self.treasure.draw(entity_surface, dark_mode=True)
+            if self.key:
+                self.key.draw(entity_surface, dark_mode=True)
+            
+            self.player.draw(entity_surface, dark_mode=True, draw_noise=draw_noise)
+            
+            self.screen.fill(BLACK)
+            
+            mask = self.light_system.create_visibility_mask(
+                self.player, self.guards, self.treasure, self.key, self
+            )
+            
+            if mask:
+                visible_entity_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+                visible_entity_surface.fill((0, 0, 0, 0))
+                visible_entity_surface.blit(entity_surface, (0, 0))
+                visible_entity_surface.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+                
+                dark_map = map_surface.copy()
+                dark_map.blit(self.light_system.dark_surface, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+                
+                self.screen.blit(dark_map, (0, 0))
+                self.screen.blit(visible_entity_surface, (0, 0))
+            else:
+                self.screen.blit(map_surface, (0, 0))
+                self.screen.blit(entity_surface, (0, 0))
         
-        if self.treasure:
-            self.treasure.draw(self.screen, dark_mode=(not is_observation))
-        if self.key:
-            self.key.draw(self.screen, dark_mode=(not is_observation))
-        
-        for guard in self.guards:
-            guard.draw(self.screen, dark_mode=(not is_observation), draw_vision=draw_guard_vision)
-        
-        self.player.draw(self.screen, dark_mode=(not is_observation), draw_noise=draw_noise)
-        
-        if self.state == GameState.PLAYING:
-            self.light_system.draw_darkness(self.screen, self.player, self.guards, self)
+        else:
+            self.screen.fill(BLACK)
+            
+            self.game_map.draw(self.screen, offset_x, offset_y, dark_mode=False)
+            
+            if self.treasure:
+                self.treasure.draw(self.screen, dark_mode=False)
+            if self.key:
+                self.key.draw(self.screen, dark_mode=False)
+            
+            for guard in self.guards:
+                guard.draw(self.screen, dark_mode=False, draw_vision=draw_guard_vision)
+            
+            self.player.draw(self.screen, dark_mode=False, draw_noise=draw_noise)
         
         self.alarm_system.draw(self.screen)
         

@@ -10,6 +10,8 @@ class LightSystem:
         self.dark_surface = None
         self.light_sources = []
         self.player_visibility = 150
+        self.treasure_visibility = 80
+        self.key_visibility = 80
     
     def toggle_dark_mode(self, enable):
         self.dark_mode = enable
@@ -17,54 +19,61 @@ class LightSystem:
             self.dark_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
             self.dark_surface.fill((0, 0, 0, DARK_ALPHA))
     
-    def draw_darkness(self, screen, player, guards, game_map):
-        if not self.dark_mode or self.dark_surface is None:
+    def create_visibility_mask(self, player, guards, treasure, key_item, game_map):
+        if not self.dark_mode:
+            return None
+        
+        mask = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+        mask.fill((0, 0, 0, 255))
+        
+        self.draw_player_visibility(mask, player)
+        
+        if treasure and not treasure.collected:
+            self.draw_item_visibility(mask, treasure, self.treasure_visibility)
+        if key_item and not key_item.collected:
+            self.draw_item_visibility(mask, key_item, self.key_visibility)
+        
+        return mask
+    
+    def draw_player_visibility(self, mask, player):
+        light_radius = int(self.player_visibility)
+        
+        for i in range(light_radius, 0, -3):
+            alpha = int(255 * (i / light_radius))
+            pygame.draw.circle(mask, (0, 0, 0, alpha),
+                             (int(player.x), int(player.y)), i)
+        
+        pygame.draw.circle(mask, (0, 0, 0, 0),
+                         (int(player.x), int(player.y)), light_radius)
+    
+    def draw_item_visibility(self, mask, item, visibility_radius):
+        light_radius = int(visibility_radius)
+        
+        for i in range(light_radius, 0, -3):
+            alpha = int(255 * (i / light_radius))
+            pygame.draw.circle(mask, (0, 0, 0, alpha),
+                             (int(item.x), int(item.y)), i)
+        
+        pygame.draw.circle(mask, (0, 0, 0, 0),
+                         (int(item.x), int(item.y)), light_radius)
+    
+    def apply_darkness(self, screen, game_surface, mask):
+        if not self.dark_mode or mask is None:
+            screen.blit(game_surface, (0, 0))
             return
         
-        darkness = self.dark_surface.copy()
+        dark_surface = game_surface.copy()
+        dark_surface.blit(self.dark_surface, (0, 0))
         
-        self.draw_player_light(darkness, player)
+        visible_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+        visible_surface.blit(game_surface, (0, 0))
+        visible_surface.blit(mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
         
-        for guard in guards:
-            self.draw_guard_vision_light(darkness, guard)
+        dark_surface.blit(visible_surface, (0, 0))
         
-        self.draw_static_lights(darkness, game_map)
-        
-        screen.blit(darkness, (0, 0))
+        screen.blit(dark_surface, (0, 0))
     
-    def draw_player_light(self, darkness, player):
-        light_radius = int(self.player_visibility)
-        light_surface = pygame.Surface((light_radius * 2, light_radius * 2), pygame.SRCALPHA)
-        
-        for i in range(light_radius, 0, -1):
-            alpha = int(255 * (1 - i / light_radius) * 0.8)
-            pygame.draw.circle(light_surface, (0, 0, 0, alpha),
-                             (light_radius, light_radius), i)
-        
-        darkness.blit(light_surface, 
-                      (int(player.x - light_radius), int(player.y - light_radius)),
-                      special_flags=pygame.BLEND_RGBA_SUB)
-    
-    def draw_guard_vision_light(self, darkness, guard):
-        vision_surface = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
-        
-        half_angle = guard.vision_angle / 2
-        num_rays = 30
-        
-        points = [(guard.x, guard.y)]
-        
-        for i in range(num_rays + 1):
-            angle = guard.direction - half_angle + (i / num_rays) * guard.vision_angle
-            rad = math.radians(angle)
-            end_x = guard.x + math.cos(rad) * guard.vision_distance
-            end_y = guard.y + math.sin(rad) * guard.vision_distance
-            points.append((end_x, end_y))
-        
-        if len(points) >= 3:
-            pygame.draw.polygon(vision_surface, (0, 0, 0, 200), points)
-            darkness.blit(vision_surface, (0, 0), special_flags=pygame.BLEND_RGBA_SUB)
-    
-    def draw_static_lights(self, darkness, game_map):
+    def draw_darkness(self, screen, player, guards, game_map):
         pass
 
 
