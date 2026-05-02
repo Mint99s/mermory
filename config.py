@@ -1,0 +1,43 @@
+# -*- coding: utf-8 -*-
+import pygame
+
+pygame.init()
+
+SCREEN_WIDTH = 800
+SCREEN_HEIGHT = 600
+TILE_SIZE = 40
+FPS = 60
+
+WALL_COLOR = (50, 50, 50)
+FLOOR_COLOR = (100, 100, 100)
+PLAYER_COLOR = (0, 255, 0)
+GUARD_COLOR = (255, 0, 0)
+TREASURE_COLOR = (255, 215, 0)
+KEY_COLOR = (0, 200, 255)
+DOOR_COLOR = (139, 69, 19)
+EXIT_COLOR = (0, 255, 127)
+ALARM_COLOR = (255, 50, 50)
+NOISE_RADIUS_COLOR = (100, 100, 255, 50)
+VISION_COLOR = (255, 100, 100, 100)
+
+DARK_ALPHA = 180
+OBSERVATION_TIME = 10
+PLAYER_SPEED = 3
+GUARD_SPEED = 1.5
+NOISE_THRESHOLD = 60
+VISION_ANGLE = 60
+VISION_DISTANCE = 120
+
+WHITE = (255, 255, 255)
+BLACK = (0, 0, 0)
+RED = (255, 0, 0)
+GREEN = (0, 255, 0)
+BLUE = (0, 0, 255)
+YELLOW = (255, 255, 0)
+GRAY = (150, 150, 150)
+DARK_GRAY = (80, 80, 80)
+
+TITLE_FONT = pygame.font.SysFont('SimHei', 48, bold=True)
+MENU_FONT = pygame.font.SysFont('SimHei', 36)
+INFO_FONT = pygame.font.SysFont('SimHei', 24)
+SMALL_FONT = pygame.font.SysFont('SimHei', 18)
